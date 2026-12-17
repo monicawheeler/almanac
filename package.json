@@ -1,0 +1,23 @@
+{
+  "name": "almanac",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A personal daily log that learns my patterns",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "netlify dev",
+    "test": "node --test",
+    "local": "node scripts/local.mjs"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.4",
+    "@simplewebauthn/server": "^14.2.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4"
+  }
+}
