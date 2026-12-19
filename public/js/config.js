@@ -52,3 +52,8 @@ export const END_DAYS_PAST = 2;
 
 /** What every reminder says, on purpose saying nothing personal on the lock screen. */
 export const REMINDER_TEXT = 'Time for a quick check-in.';
+
+/** Mood patterns: how many recent cycles to look at, how many must match, and how many days either side count. */
+export const PATTERN_CYCLES = 4;
+export const PATTERN_MATCHES = 3;
+export const PATTERN_WINDOW = 1;

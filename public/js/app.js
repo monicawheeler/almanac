@@ -6,6 +6,8 @@ import { drawHistory, toggleHistory } from './history.js';
 import { buildLog, loadLog, onLogError } from './log.js';
 import { createPasskey, logIn } from './passkey.js';
 import { isInstalled, isOn, isSupported, registerWorker, sendTest, turnOff, turnOn } from './notifications.js';
+import { buildGrid } from './moodgrid.js';
+import { logsByDay, messagesFor, patternsFor } from './patterns.js';
 import { PHASES, SOURCES } from './phases.js';
 import { predict } from './predict.js';
 import { centerDay, drawStrip, showToday } from './strip.js';
@@ -22,6 +24,7 @@ let periods = [];
 let currentDay = today();
 let selectedDay = currentDay;
 let prediction = null;
+let moodLogs = new Map();
 let periodsMode = 'setup';
 let editing = null;
 
@@ -33,7 +36,7 @@ function say(text, isError = false) {
 /** Shows one view and moves focus to its heading, so screen readers follow along. */
 function show(name) {
   for (const view of views) view.hidden = view.dataset.view !== name;
-  $('#account').hidden = !['today', 'periods', 'settings'].includes(name);
+  $('#account').hidden = !['today', 'periods', 'settings', 'patterns'].includes(name);
   $(`[data-view="${name}"] h1`).focus();
 }
 
@@ -125,6 +128,7 @@ function drawBody() {
 
   if (!phase) {
     $('#phase-short').textContent = 'Almanac doesn’t have cycle data for this day.';
+    $('#pattern-notes').replaceChildren();
     return;
   }
   $('#cycle-day').textContent = info.predicted
@@ -133,6 +137,15 @@ function drawBody() {
   $('#phase-name').textContent = phase.name;
   $('#phase-short').textContent = phase.short;
   $('#phase-more').textContent = phase.more;
+
+  const messages = messagesFor(patternsFor(selectedDay, periods, prediction, currentDay, moodLogs));
+  $('#pattern-notes').replaceChildren(
+    ...messages.map((text) => {
+      const note = document.createElement('p');
+      note.textContent = text;
+      return note;
+    }),
+  );
 }
 
 function buildSources() {
@@ -157,6 +170,21 @@ function selectDay(day, { focus = false } = {}) {
     if (selected && focus) button.focus({ preventScroll: true });
   }
   drawBody();
+}
+
+/* Mood patterns */
+
+async function showPatterns() {
+  const { logs } = await get('log?patterns');
+  moodLogs = logsByDay(logs);
+  const hasLogs = moodLogs.size > 0;
+  $('#patterns-empty').hidden = hasLogs;
+  for (const [field, caption] of [['mood', 'Mood'], ['energy', 'Energy']]) {
+    const holder = $(`#${field}-grid`);
+    holder.hidden = !hasLogs;
+    holder.replaceChildren(hasLogs ? buildGrid(field, caption, periods, prediction, currentDay, moodLogs) : '');
+  }
+  show('patterns');
 }
 
 /* Settings */
@@ -246,8 +274,9 @@ function openEdit(period) {
 async function openApp() {
   currentDay = today();
   selectedDay = currentDay;
-  const [entries] = await Promise.all([get('entries'), loadLog(currentDay)]);
+  const [entries, { logs }] = await Promise.all([get('entries'), get('log?patterns'), loadLog(currentDay)]);
   ({ periods } = entries);
+  moodLogs = logsByDay(logs);
   if (periods.length < SETUP_PERIODS) showPeriods('setup');
   else goToToday();
 }
@@ -314,6 +343,8 @@ onClick('#code-saved', async () => {
   $('#recovery-code').textContent = '';
 });
 onClick('#open-settings', showSettings);
+onClick('#open-patterns', showPatterns);
+onClick('#close-patterns', async () => goToToday());
 onClick('#close-settings', async () => goToToday());
 
 // The switch changes first; if turning on fails, it flips back.

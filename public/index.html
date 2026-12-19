@@ -102,6 +102,24 @@
         <button type="button" id="close-settings">Back to today</button>
       </section>
 
+      <section data-view="patterns" class="entry" hidden>
+        <h1 tabindex="-1">Mood patterns</h1>
+        <p class="muted">Each row is one cycle, newest first. Days line up by phase, so the days before your period sit in the same columns even when cycles differ in length.</p>
+
+        <ul class="legend" aria-label="Key">
+          <li><span class="swatch" data-level="low"></span>Low</li>
+          <li><span class="swatch" data-level="okay"></span>Okay</li>
+          <li><span class="swatch" data-level="good"></span>Good</li>
+          <li><span class="swatch" data-level="empty"></span>Not logged</li>
+        </ul>
+
+        <p id="patterns-empty" hidden>Log your mood and energy each day. Your cycles fill in here.</p>
+        <div class="grid-scroll" role="region" aria-label="Mood by cycle" tabindex="0" id="mood-grid"></div>
+        <div class="grid-scroll" role="region" aria-label="Energy by cycle" tabindex="0" id="energy-grid"></div>
+
+        <button type="button" id="close-patterns">Back to today</button>
+      </section>
+
       <section data-view="today" class="today" hidden>
         <div class="strip" id="strip" role="region" aria-label="Days">
           <ol id="days" role="list"></ol>
@@ -117,6 +135,7 @@
               <p id="cycle-day" class="muted"></p>
               <h3 id="phase-name"></h3>
               <p id="phase-short"></p>
+              <div id="pattern-notes" class="pattern-notes"></div>
             </div>
             <details id="phase-details" class="disclosure">
               <summary>More about this phase</summary>
@@ -187,6 +206,7 @@
             <div class="actions">
               <button type="button" class="secondary" id="show-all" aria-expanded="false" aria-controls="history-table">Show all history</button>
               <button type="button" class="secondary" id="edit-periods">Edit periods</button>
+              <button type="button" class="secondary" id="open-patterns">Mood patterns</button>
             </div>
           </section>
         </div>

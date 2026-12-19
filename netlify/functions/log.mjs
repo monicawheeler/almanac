@@ -37,7 +37,16 @@ export default handle(async (request) => {
   await requireLogin(request);
 
   if (request.method === 'GET') {
-    const day = checkDay(new URL(request.url).searchParams.get('day'));
+    const params = new URL(request.url).searchParams;
+    // Every mood and energy entry, for patterns.
+    if (params.has('patterns')) {
+      const logs = await query(
+        `SELECT to_char(day, 'YYYY-MM-DD') AS day, mood, energy FROM daily_logs
+         WHERE mood IS NOT NULL OR energy IS NOT NULL ORDER BY day`,
+      );
+      return json({ logs });
+    }
+    const day = checkDay(params.get('day'));
     return json({ log: await read(day) });
   }
   if (request.method !== 'POST') throw new UserError('Not found.', 404);

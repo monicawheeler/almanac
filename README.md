@@ -23,6 +23,8 @@ Setup closes after the first passkey is created.
 
 Reminders go out at 8 AM Central: 7 days before your period is likely to start, and each morning your period runs 2 or more days past your typical length until you mark the end. The time, the days and the text are in `public/js/config.js`.
 
+Once 4 cycles are complete, Almanac also looks for mood and energy patterns. If you logged the same low or good mood or energy at the same point in 3 of your last 4 cycles, give or take a day, the body card says so, and a reminder goes out on the first morning of it. Days line up by phase: counted from the period start before ovulation, and back from the next period after. The settings are in `public/js/config.js`.
+
 Netlify runs scheduled jobs in UTC, so `netlify.toml` runs the job at 13:00 and 14:00 UTC and it sends only when it's 8 AM in Chicago. Keep the keys the same once reminders are on; new keys mean turning reminders off and on again.
 
 ## Run it locally
