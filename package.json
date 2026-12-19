@@ -8,7 +8,6 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "netlify dev",
     "test": "node --test",
     "local": "node scripts/local.mjs"
   },

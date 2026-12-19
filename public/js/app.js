@@ -36,24 +36,27 @@ function handleError(error) {
   say(error.message, true);
 }
 
-/** Runs work for a form or button: blocks double taps and reports any problem. */
-async function run(button, work) {
+/**
+ * Runs work for a form or button: blocks double taps and reports any problem.
+ * `onError` can show a problem somewhere else, such as inside a dialog.
+ */
+async function run(button, work, onError = handleError) {
   if (button.getAttribute('aria-disabled') === 'true') return;
   button.setAttribute('aria-disabled', 'true');
   say('');
   try {
     await work();
   } catch (error) {
-    handleError(error);
+    onError(error);
   } finally {
     button.removeAttribute('aria-disabled');
   }
 }
 
-const onSubmit = (selector, work) =>
+const onSubmit = (selector, work, onError) =>
   $(selector).addEventListener('submit', (event) => {
     event.preventDefault();
-    run(event.submitter ?? event.target.querySelector('button'), () => work(event.target));
+    run(event.submitter ?? event.target.querySelector('button'), () => work(event.target), onError);
   });
 
 const onClick = (selector, work) => $(selector).addEventListener('click', (event) => run(event.currentTarget, work));
@@ -113,6 +116,7 @@ function drawPeriods() {
     ...[...periods].reverse().map((period) => {
       const item = template.content.firstElementChild.cloneNode(true);
       const button = item.querySelector('button');
+      item.dataset.id = period.id;
       if (period.end) {
         const range = dateRange(period.start, period.end);
         const days = daysBetween(period.start, period.end) + 1;
@@ -129,10 +133,22 @@ function drawPeriods() {
   $('#period-list-title').hidden = periods.length === 0;
 }
 
+function goToToday() {
+  drawToday();
+  show('today');
+  showToday(strip);
+}
+
 function showPeriods(mode) {
   periodsMode = mode;
   drawPeriods();
   show('periods');
+}
+
+/** The list is redrawn after a change, so return focus to the same period's Edit button. */
+function focusPeriod(id) {
+  const button = $(`#period-list [data-id="${id}"] button`);
+  (button ?? $('#periods-title')).focus();
 }
 
 function openEdit(period) {
@@ -152,10 +168,8 @@ async function openApp() {
   currentDay = today();
   const [entries] = await Promise.all([get('entries'), loadLog(currentDay)]);
   ({ periods } = entries);
-  if (periods.length < SETUP_PERIODS) return showPeriods('setup');
-  drawToday();
-  show('today');
-  showToday(strip);
+  if (periods.length < SETUP_PERIODS) showPeriods('setup');
+  else goToToday();
 }
 
 /** Saves a change to periods and redraws whichever view is showing. */
@@ -242,35 +256,33 @@ onSubmit('#add-form', async (form) => {
 });
 
 onClick('#periods-done', async () => {
-  if (periods.length < SETUP_PERIODS) return showPeriods('setup');
-  drawToday();
-  show('today');
-  showToday(strip);
+  if (periods.length < SETUP_PERIODS) showPeriods('setup');
+  else goToToday();
 });
 
 $('#edit-form').elements.start.addEventListener('input', (event) => {
   $('#edit-form').elements.end.min = event.target.value;
 });
-$('#edit-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const { start, end } = event.target.elements;
-  const button = event.submitter;
-  if (button.getAttribute('aria-disabled') === 'true') return;
-  button.setAttribute('aria-disabled', 'true');
-  try {
+onSubmit(
+  '#edit-form',
+  async (form) => {
+    const { start, end } = form.elements;
     await savePeriods({ action: 'edit', id: editing.id, start: start.value, end: end.value });
     editDialog.close();
     say(`Period updated: ${dateRange(start.value, end.value)}.`);
-  } catch (error) {
+    focusPeriod(editing.id);
+  },
+  (error) => {
     if (error.status === 401) {
       editDialog.close();
       handleError(error);
     } else $('#edit-error').textContent = error.message;
-  } finally {
-    button.removeAttribute('aria-disabled');
-  }
+  },
+);
+$('#edit-cancel').addEventListener('click', () => {
+  editDialog.close();
+  focusPeriod(editing.id);
 });
-$('#edit-cancel').addEventListener('click', () => editDialog.close());
 $('#edit-delete').addEventListener('click', () => {
   editDialog.close();
   $('#delete-detail').textContent = `${dateRange(editing.start, editing.end)}. This can’t be undone.`;
@@ -278,7 +290,7 @@ $('#edit-delete').addEventListener('click', () => {
 });
 deleteDialog.addEventListener('close', () => {
   if (deleteDialog.returnValue === 'delete') {
-    run($('#period-list-title'), async () => {
+    run($('#edit-delete'), async () => {
       await savePeriods({ action: 'delete', id: editing.id });
       say('Period deleted.');
       $('#periods-title').focus();

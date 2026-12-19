@@ -122,7 +122,7 @@
               </fieldset>
               <details class="symptoms">
                 <summary>
-                  <span class="summary-label">Symptoms</span>
+                  <span class="summary-label">Symptoms<span class="visually-hidden">:</span></span>
                   <span id="symptom-summary" class="summary-value"></span>
                 </summary>
                 <fieldset>
@@ -137,7 +137,7 @@
           <section class="history" aria-labelledby="history-title">
             <h2 id="history-title">History</h2>
             <p id="history-empty" hidden>Complete cycles appear here once your next period starts.</p>
-            <table id="history-table">
+            <table id="history-table" aria-labelledby="history-title">
               <thead>
                 <tr><th scope="col">Started</th><th scope="col">Cycle length</th><th scope="col">Period days</th></tr>
               </thead>
@@ -193,7 +193,7 @@
     </dialog>
 
     <template id="period-template">
-      <li>
+      <li class="period">
         <span class="period-dates"></span>
         <button type="button" class="secondary small">Edit</button>
       </li>

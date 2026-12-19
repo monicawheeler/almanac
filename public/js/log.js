@@ -1,4 +1,4 @@
-import { post, get } from './api.js';
+import { get, post } from './api.js';
 import { FLOWS, LEVELS, SYMPTOMS } from './config.js';
 
 const OPTIONS = {
@@ -15,6 +15,11 @@ const symptomSummary = document.querySelector('#symptom-summary');
 let day;
 let saved = {};
 let queue = Promise.resolve();
+let reportError = () => {};
+
+export const onLogError = (handler) => {
+  reportError = handler;
+};
 
 /** Builds every choice once, as real radio buttons and checkboxes. */
 export function buildLog() {
@@ -85,8 +90,3 @@ function save(field) {
     }
   });
 }
-
-let reportError = () => {};
-export const onLogError = (handler) => {
-  reportError = handler;
-};

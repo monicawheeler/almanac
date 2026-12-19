@@ -359,17 +359,7 @@ dialog .actions {
   margin-block-start: 0.75rem;
 }
 
-@media (forced-colors: active) {
-  .column {
-    border: 1px solid;
-  }
-
-  [aria-current] .column {
-    border-block-start-width: 0.375rem;
-  }
-}
-
-/* Step 2: sections, choices, history, periods */
+/* Log, history and periods */
 
 .entry h2 {
   font-size: 1.375rem;
@@ -569,5 +559,23 @@ button.small {
 @media (prefers-reduced-motion: reduce) {
   .symptoms summary::before {
     transition: none;
+  }
+}
+
+/* Windows high contrast and other forced color modes drop backgrounds, so mark state another way. */
+@media (forced-colors: active) {
+  .column {
+    border: 1px solid;
+  }
+
+  [aria-current] .column {
+    border-block-start-width: 0.375rem;
+  }
+
+  .choices label:has(:checked) {
+    border-width: 4px;
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
   }
 }
