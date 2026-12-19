@@ -1,8 +1,9 @@
 # Dependencies
 node_modules/
 
-# Local test data from npm run local
+# Local test data and keys from npm run local
 .local-data/
+.local-keys.json
 
 # Netlify CLI and build output
 .netlify/

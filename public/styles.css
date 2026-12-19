@@ -307,6 +307,11 @@
     font-weight: 700;
   }
 
+  .bar-actions {
+    display: flex;
+    gap: var(--space-5);
+  }
+
   /* Button variants */
 
   .secondary {
@@ -638,6 +643,82 @@
     border-block-end: var(--rule);
   }
 
+  /* Settings */
+
+  .settings-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    inline-size: 100%;
+    max-inline-size: var(--measure);
+  }
+
+  .note-box {
+    padding: var(--space-4);
+    border: var(--rule-strong);
+    border-radius: var(--radius-md);
+  }
+
+  /* A native checkbox drawn as a switch. role="switch" tells screen readers it's on or off. */
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--target);
+    cursor: pointer;
+  }
+
+  .switch input {
+    appearance: none;
+    position: relative;
+    flex: none;
+    inline-size: 3.25rem;
+    min-inline-size: 0;
+    block-size: 2rem;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: var(--line) solid var(--field-edge);
+    border-radius: var(--radius-pill);
+    background: var(--day);
+    cursor: inherit;
+    transition: background-color 0.15s;
+  }
+
+  .switch input::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0.1875rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    background: var(--sheet);
+    box-shadow: 0 0 0 1px var(--field-edge);
+    transform: translateY(-50%);
+    transition: translate 0.15s;
+  }
+
+  .switch input:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .switch input:checked::after {
+    translate: 1.25rem 0;
+    box-shadow: none;
+  }
+
+  .switch input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .switch input:disabled + span {
+    color: var(--ink-soft);
+  }
+
   /* Dialogs */
 
   .dialog-form {
@@ -689,7 +770,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .disclosure > summary::before {
+    .disclosure > summary::before,
+    .switch input,
+    .switch input::after {
       transition: none;
     }
   }
@@ -702,6 +785,10 @@
 
     [aria-current] .column {
       border-block-start-width: var(--cap);
+    }
+
+    .switch input:checked::after {
+      background: CanvasText;
     }
 
     .choices label:has(:checked) {

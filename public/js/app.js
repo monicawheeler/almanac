@@ -5,6 +5,7 @@ import { cycleInfo } from './body.js';
 import { drawHistory, toggleHistory } from './history.js';
 import { buildLog, loadLog, onLogError } from './log.js';
 import { createPasskey, logIn } from './passkey.js';
+import { isInstalled, isOn, isSupported, registerWorker, sendTest, turnOff, turnOn } from './notifications.js';
 import { PHASES, SOURCES } from './phases.js';
 import { predict } from './predict.js';
 import { centerDay, drawStrip, showToday } from './strip.js';
@@ -32,7 +33,7 @@ function say(text, isError = false) {
 /** Shows one view and moves focus to its heading, so screen readers follow along. */
 function show(name) {
   for (const view of views) view.hidden = view.dataset.view !== name;
-  $('#log-out').hidden = name !== 'today' && name !== 'periods';
+  $('#account').hidden = !['today', 'periods', 'settings'].includes(name);
   $(`[data-view="${name}"] h1`).focus();
 }
 
@@ -158,6 +159,18 @@ function selectDay(day, { focus = false } = {}) {
   drawBody();
 }
 
+/* Settings */
+
+async function showSettings() {
+  const reminders = $('#reminders-switch');
+  const usable = isSupported() && (isInstalled() || !/iPhone|iPad/.test(navigator.userAgent));
+  $('#install-note').hidden = usable;
+  reminders.disabled = !usable;
+  reminders.checked = usable && (await isOn());
+  $('#send-test').hidden = !reminders.checked;
+  show('settings');
+}
+
 /* Periods: required setup, and editing later */
 
 function drawPeriods() {
@@ -258,6 +271,7 @@ async function register(code, form) {
 
 buildLog();
 buildSources();
+registerWorker();
 onLogError(handleError);
 
 $('#days').addEventListener('click', (event) => {
@@ -299,6 +313,31 @@ onClick('#code-saved', async () => {
   await openApp();
   $('#recovery-code').textContent = '';
 });
+onClick('#open-settings', showSettings);
+onClick('#close-settings', async () => goToToday());
+
+// The switch changes first; if turning on fails, it flips back.
+$('#reminders-switch').addEventListener('change', (event) => {
+  const reminders = event.target;
+  const on = reminders.checked;
+  run(reminders, async () => {
+    try {
+      if (on) await turnOn();
+      else await turnOff();
+      $('#send-test').hidden = !on;
+      say(on ? 'Reminders on.' : 'Reminders off.');
+    } catch (error) {
+      reminders.checked = !on;
+      $('#send-test').hidden = !reminders.checked;
+      throw error;
+    }
+  });
+});
+onClick('#send-test', async () => {
+  await sendTest();
+  say('Test reminder sent. It should arrive in a few seconds.');
+});
+
 onClick('#log-out', async () => {
   await post('auth/logout');
   periods = [];

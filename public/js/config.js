@@ -39,3 +39,16 @@ export const SYMPTOMS = [
   ['diarrhea', 'Diarrhea'],
   ['nausea', 'Nausea'],
 ];
+
+/** Reminders go out at this hour in this time zone. */
+export const REMINDER_HOUR = 8;
+export const REMINDER_TIME_ZONE = 'America/Chicago';
+
+/** Days before the predicted start for the "period coming" reminder. */
+export const COMING_DAYS_AHEAD = 7;
+
+/** Days past your typical period length before the "mark the end" reminder starts. */
+export const END_DAYS_PAST = 2;
+
+/** What every reminder says, on purpose saying nothing personal on the lock screen. */
+export const REMINDER_TEXT = 'Time for a quick check-in.';

@@ -9,13 +9,18 @@
     <meta name="theme-color" content="#2e2140" media="(prefers-color-scheme: dark)">
     <title>Almanac</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
     <link rel="stylesheet" href="/styles.css">
     <script type="module" src="/js/app.js"></script>
   </head>
   <body>
     <header class="bar">
       <p class="name">Almanac</p>
-      <button type="button" class="quiet" id="log-out" hidden>Log out</button>
+      <nav class="bar-actions" aria-label="Account" id="account" hidden>
+        <button type="button" class="quiet" id="open-settings">Settings</button>
+        <button type="button" class="quiet" id="log-out">Log out</button>
+      </nav>
     </header>
 
     <main>
@@ -76,6 +81,25 @@
         <ol id="period-list" class="period-list" role="list" aria-labelledby="period-list-title"></ol>
 
         <button type="button" id="periods-done" hidden></button>
+      </section>
+
+      <section data-view="settings" class="entry" hidden>
+        <h1 tabindex="-1">Settings</h1>
+
+        <section class="settings-group" aria-labelledby="reminders-title">
+          <h2 id="reminders-title">Reminders</h2>
+          <p class="muted">At 8 AM Central: 7 days before your period is likely to start, and each morning your period runs 2 or more days past your typical length until you mark the end. Your lock screen only shows “Time for a quick check-in.”</p>
+
+          <p id="install-note" class="note-box" hidden>To get reminders on iPhone, open Almanac from your Home Screen. In Safari, tap Share, then Add to Home Screen.</p>
+
+          <label class="switch">
+            <input type="checkbox" role="switch" id="reminders-switch">
+            <span>Reminders</span>
+          </label>
+          <button type="button" class="secondary" id="send-test" hidden>Send a test reminder</button>
+        </section>
+
+        <button type="button" id="close-settings">Back to today</button>
       </section>
 
       <section data-view="today" class="today" hidden>

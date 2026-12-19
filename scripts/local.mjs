@@ -3,7 +3,7 @@
 
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 
@@ -27,10 +27,25 @@ await new PGLiteSocketServer({ db, host: '127.0.0.1', port: DB_PORT, maxConnecti
 process.env.NETLIFY_DB_URL = `postgres://postgres@127.0.0.1:${DB_PORT}/postgres?sslmode=disable`;
 process.env.SETUP_CODE ??= 'local-setup-code-1234';
 
+// Notification keys for local testing, kept in a file so they survive restarts.
+const keyFile = path.join(ROOT, '.local-keys.json');
+let keys;
+try {
+  keys = JSON.parse(await readFile(keyFile, 'utf8'));
+} catch {
+  const { generateVAPIDKeys } = await import('web-push');
+  keys = generateVAPIDKeys();
+  await writeFile(keyFile, JSON.stringify(keys));
+}
+process.env.VAPID_PUBLIC_KEY ??= keys.publicKey;
+process.env.VAPID_PRIVATE_KEY ??= keys.privateKey;
+
 // Load each function and its path, the way Netlify does.
 const functions = [];
 for (const file of await readdir(path.join(ROOT, 'netlify/functions'))) {
   const { default: handler, config } = await import(path.join(ROOT, 'netlify/functions', file));
+  // Scheduled functions have no address; Netlify runs them on their schedule.
+  if (!config?.path) continue;
   const pattern = new RegExp(`^${config.path.replace(/:\w+/g, '[^/]+')}$`);
   functions.push({ pattern, handler });
 }
@@ -40,7 +55,14 @@ const headers = (await readFile(path.join(ROOT, 'netlify.toml'), 'utf8'))
   .filter(([, name]) => name.includes('-'))
   .map(([, name, value]) => [name, value])
   .toArray();
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
+};
 
 http
   .createServer(async (incoming, outgoing) => {
