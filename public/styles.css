@@ -1,15 +1,19 @@
 :root {
   color-scheme: light dark;
 
-  --sky: light-dark(#dfe7ef, #18202f);
-  --sheet: light-dark(#ffffff, #222c3f);
-  --ink: light-dark(#1c2a44, #e8edf4);
-  --ink-soft: light-dark(#4a5873, #b3bfd1);
-  --field-edge: light-dark(#6d7b94, #8b99b0);
-  --day: light-dark(#c3cad4, #3d485c);
-  --red: light-dark(#b3122f, #d4284a);
+  /* Warm cream with plum text, teal accents and a soft rose for period days. Dark mode is a dusk purple. */
+  --sky: light-dark(#f6f1e7, #211a2c);
+  --sky-glow: light-dark(#f6f1e7, #2e2140);
+  --sheet: light-dark(#fffdf8, #2b2237);
+  --ink: light-dark(#3a2541, #f5e8ee);
+  --ink-soft: light-dark(#6b5470, #cdb9cb);
+  --field-edge: light-dark(#9c7d98, #937f96);
+  --day: light-dark(#e7e0d5, #433650);
+  --red: #c4395f;
   --on-red: #ffffff;
-  --problem: light-dark(#9c0f29, #ff9dae);
+  --accent: light-dark(#22767c, #6cc7c4);
+  --on-accent: light-dark(#ffffff, #1c1424);
+  --problem: light-dark(#a8264b, #ff9fb6);
 
   --gutter: max(1.25rem, env(safe-area-inset-left));
   --target: 3rem;
@@ -18,7 +22,7 @@
 
   font: 1.0625rem/1.5 ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT', system-ui, sans-serif;
   color: var(--ink);
-  background: var(--sky);
+  background: linear-gradient(var(--sky-glow), var(--sky) 18rem) var(--sky);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -70,7 +74,7 @@ h1:focus {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -271,10 +275,10 @@ input::-webkit-date-and-time-value {
 button {
   min-block-size: var(--button-height);
   padding: 0.25rem 1.25rem;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--accent);
   font-weight: 600;
-  color: var(--sheet);
-  background: var(--ink);
+  color: var(--on-accent);
+  background: var(--accent);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -289,7 +293,7 @@ button[aria-disabled='true'] {
 }
 
 .secondary {
-  color: var(--ink);
+  color: var(--accent);
   background: transparent;
 }
 
@@ -435,13 +439,13 @@ legend {
 }
 
 .choices label:has(:checked) {
-  border-color: var(--ink);
-  color: var(--sheet);
-  background: var(--ink);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
 }
 
 .choices label:has(:focus-visible) {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
