@@ -31,3 +31,10 @@ export const longDate = (day) => format(day, { weekday: 'long', month: 'long', d
 /** True when `day` falls in a marked period. One still in progress runs through today. */
 export const isConfirmed = (day, periods, currentDay) =>
   periods.some(({ start, end }) => day >= start && day <= (end ?? currentDay));
+
+/** "November 14 – 18, 2026", in the reader's own language. */
+export const dateRange = (from, to) =>
+  new Intl.DateTimeFormat(undefined, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).formatRange(
+    toUTC(from),
+    toUTC(to),
+  );
