@@ -1,11 +1,13 @@
 import { get, post } from './api.js';
 import { SETUP_PERIODS } from './config.js';
-import { dateRange, daysBetween, longDate, monthDay, today } from './dates.js';
+import { addDays, dateRange, daysBetween, longDate, monthDay, today } from './dates.js';
+import { cycleInfo } from './body.js';
 import { drawHistory, toggleHistory } from './history.js';
 import { buildLog, loadLog, onLogError } from './log.js';
 import { createPasskey, logIn } from './passkey.js';
+import { PHASES, SOURCES } from './phases.js';
 import { predict } from './predict.js';
-import { drawStrip, showToday } from './strip.js';
+import { centerDay, drawStrip, showToday } from './strip.js';
 
 const $ = (selector) => document.querySelector(selector);
 const views = document.querySelectorAll('[data-view]');
@@ -17,6 +19,8 @@ const deleteDialog = $('#delete-dialog');
 
 let periods = [];
 let currentDay = today();
+let selectedDay = currentDay;
+let prediction = null;
 let periodsMode = 'setup';
 let editing = null;
 
@@ -67,9 +71,10 @@ const onClick = (selector, work) => $(selector).addEventListener('click', (event
 function drawToday() {
   const open = periods.find((period) => !period.end);
   const last = periods.at(-1);
-  const prediction = predict(periods, currentDay);
-  drawStrip($('#days'), $('#day-template'), periods, prediction, currentDay);
+  prediction = predict(periods, currentDay);
+  drawStrip($('#days'), $('#day-template'), periods, prediction, currentDay, selectedDay);
   drawHistory(periods);
+  drawBody();
 
   $('#date').textContent = longDate(currentDay);
   if (open) {
@@ -102,6 +107,55 @@ function drawToday() {
   endDate.min = open?.start ?? '';
   endDate.max = currentDay;
   endDate.value = currentDay;
+}
+
+/* Body card: what the body is likely doing on the selected day */
+
+function drawBody() {
+  const isToday = selectedDay === currentDay;
+  const info = cycleInfo(selectedDay, periods, prediction, currentDay);
+  const phase = info && PHASES[info.phase];
+
+  $('#body-title').textContent = isToday ? 'Your body today' : `Your body on ${longDate(selectedDay)}`;
+  $('#back-to-today').hidden = isToday;
+  $('#phase-name').hidden = !phase;
+  $('#phase-details').hidden = !phase;
+  $('#cycle-day').hidden = !info;
+
+  if (!phase) {
+    $('#phase-short').textContent = 'Almanac doesn’t have cycle data for this day.';
+    return;
+  }
+  $('#cycle-day').textContent = info.predicted
+    ? `Day ${info.cycleDay} of your next cycle, if it starts as predicted.`
+    : `Day ${info.cycleDay} of your cycle.`;
+  $('#phase-name').textContent = phase.name;
+  $('#phase-short').textContent = phase.short;
+  $('#phase-more').textContent = phase.more;
+}
+
+function buildSources() {
+  $('#phase-sources').replaceChildren(
+    ...SOURCES.flatMap(([text, href], index) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = text;
+      link.rel = 'noreferrer';
+      return index ? [document.createTextNode(', '), link] : [link];
+    }),
+  );
+}
+
+/** Selects a day on the strip and shows its body card. */
+function selectDay(day, { focus = false } = {}) {
+  selectedDay = day;
+  for (const button of $('#days').querySelectorAll('[data-day]')) {
+    const selected = button.dataset.day === day;
+    button.setAttribute('aria-pressed', String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    if (selected && focus) button.focus({ preventScroll: true });
+  }
+  drawBody();
 }
 
 /* Periods: required setup, and editing later */
@@ -178,6 +232,7 @@ function openEdit(period) {
 
 async function openApp() {
   currentDay = today();
+  selectedDay = currentDay;
   const [entries] = await Promise.all([get('entries'), loadLog(currentDay)]);
   ({ periods } = entries);
   if (periods.length < SETUP_PERIODS) showPeriods('setup');
@@ -202,7 +257,30 @@ async function register(code, form) {
 }
 
 buildLog();
+buildSources();
 onLogError(handleError);
+
+$('#days').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-day]');
+  if (button) selectDay(button.dataset.day);
+});
+
+// Arrow keys move between days, Home jumps back to today.
+$('#days').addEventListener('keydown', (event) => {
+  const button = event.target.closest('[data-day]');
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!button || (!step && event.key !== 'Home')) return;
+  event.preventDefault();
+  const day = step ? addDays(button.dataset.day, step) : currentDay;
+  if (!$(`#days [data-day="${day}"]`)) return;
+  selectDay(day, { focus: true });
+  centerDay(strip, day);
+});
+
+$('#back-to-today').addEventListener('click', () => {
+  selectDay(currentDay, { focus: true });
+  centerDay(strip, currentDay);
+});
 
 onSubmit('#setup-form', (form) => register({ setupCode: form.elements.code.value }, form));
 onSubmit('#recover-form', (form) => register({ recoveryCode: form.elements.code.value }, form));

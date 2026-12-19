@@ -73,6 +73,7 @@
   body,
   h1,
   h2,
+  h3,
   p,
   ol,
   fieldset {
@@ -108,7 +109,8 @@
   }
 
   h1,
-  h2 {
+  h2,
+  h3 {
     line-height: 1.15;
     text-wrap: balance;
   }
@@ -337,10 +339,6 @@
     scrollbar-width: none;
   }
 
-  .strip:focus-visible {
-    outline-offset: -3px;
-  }
-
   .strip ol {
     --days-shown: 7;
     display: grid;
@@ -360,6 +358,29 @@
     .strip ol {
       --days-shown: 21;
     }
+  }
+
+  /* Each day is a button, reset so the column inside carries the look. */
+  .day-button {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    font-weight: inherit;
+    text-align: inherit;
+    color: inherit;
+    background: none;
+  }
+
+  .day-button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* The selected day gets a ring, unless it's today, which already stands tallest. */
+  .day:not([aria-current]) [aria-pressed='true'] .column {
+    box-shadow: inset 0 0 0 3px var(--accent);
   }
 
   .day {
@@ -448,6 +469,50 @@
     display: block;
   }
 
+  /* Body card */
+
+  .body-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    inline-size: 100%;
+    max-inline-size: var(--measure);
+    padding: var(--space-5);
+    border: var(--rule-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  .body-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .body-card h3 {
+    font-size: var(--text-lg);
+  }
+
+  .body-card details p + p {
+    margin-block-start: var(--space-2);
+  }
+
+  .body-card summary {
+    font-weight: 600;
+  }
+
+  .body-card > button {
+    align-self: flex-start;
+  }
+
+  .sources {
+    font-size: var(--text-sm);
+  }
+
+  .sources a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
   /* Today's period forms */
 
   .period-end {
@@ -461,6 +526,12 @@
     max-inline-size: var(--log-width);
     gap: var(--space-5);
     margin: 0;
+  }
+
+  /* Sits right under Energy, so it reads as part of the mood and energy group. */
+  .note {
+    margin-block-start: calc(var(--space-3) * -1);
+    font-size: var(--text-sm);
   }
 
   .choices {
@@ -502,9 +573,9 @@
     outline-offset: 3px;
   }
 
-  /* Symptoms: a native disclosure that shows today's picks while closed */
+  /* Disclosures: a native <details> with the app's own chevron. Used for symptoms and the body card. */
 
-  .symptoms summary {
+  .disclosure > summary {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -515,11 +586,11 @@
     cursor: pointer;
   }
 
-  .symptoms summary::-webkit-details-marker {
+  .disclosure > summary::-webkit-details-marker {
     display: none;
   }
 
-  .symptoms summary::before {
+  .disclosure > summary::before {
     content: '';
     inline-size: var(--space-2);
     block-size: var(--space-2);
@@ -530,7 +601,7 @@
     transition: transform 0.15s;
   }
 
-  .symptoms[open] summary::before {
+  .disclosure[open] > summary::before {
     transform: rotate(45deg);
   }
 
@@ -618,7 +689,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .symptoms summary::before {
+    .disclosure > summary::before {
       transition: none;
     }
   }

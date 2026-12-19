@@ -19,7 +19,7 @@ function stateOf(day, periods, prediction, currentDay) {
 }
 
 /** Draws the day strip into `list`, an <ol>. Each day is built from the <template> in index.html. */
-export function drawStrip(list, template, periods, prediction, currentDay) {
+export function drawStrip(list, template, periods, prediction, currentDay, selectedDay) {
   const days = [];
   for (let offset = -DAYS_BACK; offset <= DAYS_AHEAD; offset += 1) {
     const day = addDays(currentDay, offset);
@@ -29,6 +29,12 @@ export function drawStrip(list, template, periods, prediction, currentDay) {
     item.dataset.state = state;
     if (day === currentDay) item.setAttribute('aria-current', 'date');
     item.querySelector('time').dateTime = day;
+
+    // One day is selected and is the strip's only tab stop; arrow keys move between days.
+    const button = item.querySelector('button');
+    button.dataset.day = day;
+    button.setAttribute('aria-pressed', String(day === selectedDay));
+    button.tabIndex = day === selectedDay ? 0 : -1;
 
     const parts = [longDate(day)];
     if (day === currentDay) parts.push('today');
@@ -43,7 +49,10 @@ export function drawStrip(list, template, periods, prediction, currentDay) {
   list.replaceChildren(...days);
 }
 
-export function showToday(scroller) {
-  const item = scroller.querySelector('[aria-current]');
-  scroller.scrollLeft = item.offsetLeft - (scroller.clientWidth - item.offsetWidth) / 2;
+/** Scrolls the strip so `day` sits in the middle. */
+export function centerDay(scroller, day) {
+  const item = scroller.querySelector(`[data-day="${day}"]`)?.closest('li');
+  if (item) scroller.scrollLeft = item.offsetLeft - (scroller.clientWidth - item.offsetWidth) / 2;
 }
+
+export const showToday = (scroller) => centerDay(scroller, scroller.querySelector('[aria-current] [data-day]').dataset.day);

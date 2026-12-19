@@ -79,13 +79,28 @@
       </section>
 
       <section data-view="today" class="today" hidden>
-        <div class="strip" id="strip" role="region" aria-label="Days" tabindex="0">
+        <div class="strip" id="strip" role="region" aria-label="Days">
           <ol id="days" role="list"></ol>
         </div>
         <div class="entry">
           <h1 tabindex="-1" id="date"></h1>
           <p id="status" class="muted"></p>
           <p id="forecast" class="muted" hidden></p>
+
+          <section class="body-card" aria-labelledby="body-title">
+            <div aria-live="polite">
+              <h2 id="body-title">Your body today</h2>
+              <p id="cycle-day" class="muted"></p>
+              <h3 id="phase-name"></h3>
+              <p id="phase-short"></p>
+            </div>
+            <details id="phase-details" class="disclosure">
+              <summary>More about this phase</summary>
+              <p id="phase-more"></p>
+              <p class="sources muted">Sources: <span id="phase-sources"></span></p>
+            </details>
+            <button type="button" class="secondary" id="back-to-today" hidden>Back to today</button>
+          </section>
 
           <form id="start-form">
             <label for="start-date">Start date</label>
@@ -105,14 +120,15 @@
           <section class="section" aria-labelledby="log-title">
             <h2 id="log-title">Log for today</h2>
             <form id="log-form" class="log-form">
-              <fieldset>
+              <fieldset aria-describedby="pattern-note">
                 <legend>Mood</legend>
                 <div class="choices" data-field="mood" data-type="radio"></div>
               </fieldset>
-              <fieldset>
+              <fieldset aria-describedby="pattern-note">
                 <legend>Energy</legend>
                 <div class="choices" data-field="energy" data-type="radio"></div>
               </fieldset>
+              <p id="pattern-note" class="note muted">Almanac uses your mood and energy to find patterns across your cycles.</p>
               <fieldset>
                 <legend>Flow</legend>
                 <div class="choices" data-field="flow" data-type="radio"></div>
@@ -121,7 +137,7 @@
                 <legend>Had sex</legend>
                 <div class="choices" data-field="hadSex" data-type="radio"></div>
               </fieldset>
-              <details class="symptoms">
+              <details class="symptoms disclosure">
                 <summary>
                   <span class="summary-label">Symptoms<span class="visually-hidden">:</span></span>
                   <span id="symptom-summary" class="muted"></span>
@@ -202,15 +218,17 @@
 
     <template id="day-template">
       <li class="day">
-        <time>
-          <span class="full visually-hidden"></span>
-          <span class="month" aria-hidden="true"></span>
-          <span class="column" aria-hidden="true">
-            <span class="weekday"></span>
-            <span class="number"></span>
-            <svg class="drop" viewBox="0 0 12 16"><path d="M6 0c2.600 4 6 6.800 6 10.200A5.900 5.900 0 0 1 6 16a5.900 5.900 0 0 1-6-5.800C0 6.800 3.400 4 6 0Z"/></svg>
-          </span>
-        </time>
+        <button type="button" class="day-button" tabindex="-1" aria-pressed="false">
+          <time>
+            <span class="full visually-hidden"></span>
+            <span class="month" aria-hidden="true"></span>
+            <span class="column" aria-hidden="true">
+              <span class="weekday"></span>
+              <span class="number"></span>
+              <svg class="drop" viewBox="0 0 12 16"><path d="M6 0c2.600 4 6 6.800 6 10.200A5.900 5.900 0 0 1 6 16a5.900 5.900 0 0 1-6-5.800C0 6.800 3.400 4 6 0Z"/></svg>
+            </span>
+          </time>
+        </button>
       </li>
     </template>
     <noscript>Almanac needs JavaScript turned on.</noscript>
