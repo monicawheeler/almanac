@@ -1,9 +1,10 @@
 import { get, post } from './api.js';
 import { SETUP_PERIODS } from './config.js';
-import { dateRange, daysBetween, longDate, today } from './dates.js';
+import { dateRange, daysBetween, longDate, monthDay, today } from './dates.js';
 import { drawHistory, toggleHistory } from './history.js';
 import { buildLog, loadLog, onLogError } from './log.js';
 import { createPasskey, logIn } from './passkey.js';
+import { predict } from './predict.js';
 import { drawStrip, showToday } from './strip.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -66,7 +67,8 @@ const onClick = (selector, work) => $(selector).addEventListener('click', (event
 function drawToday() {
   const open = periods.find((period) => !period.end);
   const last = periods.at(-1);
-  drawStrip($('#days'), $('#day-template'), periods, currentDay);
+  const prediction = predict(periods, currentDay);
+  drawStrip($('#days'), $('#day-template'), periods, prediction, currentDay);
   drawHistory(periods);
 
   $('#date').textContent = longDate(currentDay);
@@ -77,6 +79,16 @@ function drawToday() {
     $('#status').textContent = `Your last period ran from ${longDate(last.start)} to ${longDate(last.end)}.`;
   } else {
     $('#status').textContent = 'When your period starts, mark it here.';
+  }
+
+  const forecast = $('#forecast');
+  forecast.hidden = !prediction;
+  if (prediction) {
+    const around = monthDay(prediction.nextStart);
+    forecast.textContent =
+      !open && prediction.nextStart < currentDay
+        ? `Your period was likely to start around ${around}. Mark the start when it comes.`
+        : `Your next period is likely around ${around}.`;
   }
 
   $('#start-form').hidden = Boolean(open);

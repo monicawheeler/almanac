@@ -431,6 +431,19 @@
     background: var(--red);
   }
 
+  /* Predictions: a tint of the period color, with a dashed or dotted edge so they never read as marked. */
+  [data-state='likely'] .column {
+    background: color-mix(in oklab, var(--red) 45%, var(--day));
+    outline: 2px dashed var(--red);
+    outline-offset: -2px;
+  }
+
+  [data-state='possible'] .column {
+    background: color-mix(in oklab, var(--red) 18%, var(--day));
+    outline: 2px dotted color-mix(in oklab, var(--red) 70%, var(--day));
+    outline-offset: -2px;
+  }
+
   [data-state='confirmed'] .drop {
     display: block;
   }

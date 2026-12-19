@@ -28,6 +28,8 @@ export const format = (day, options) =>
 
 export const longDate = (day) => format(day, { weekday: 'long', month: 'long', day: 'numeric' });
 
+export const monthDay = (day) => format(day, { month: 'long', day: 'numeric' });
+
 /** True when `day` falls in a marked period. One still in progress runs through today. */
 export const isConfirmed = (day, periods, currentDay) =>
   periods.some(({ start, end }) => day >= start && day <= (end ?? currentDay));
