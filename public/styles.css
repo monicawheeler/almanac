@@ -250,6 +250,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-4);
     min-block-size: 4rem;
     padding: max(var(--space-2), env(safe-area-inset-top)) var(--gutter) var(--space-2);
   }
@@ -307,9 +308,14 @@
     font-weight: 700;
   }
 
+  /* Tighter on the smallest phones so all three fit on one line. */
   .bar-actions {
     display: flex;
-    gap: var(--space-5);
+    gap: clamp(var(--space-3), 4vw, var(--space-5));
+  }
+
+  .bar-actions button {
+    white-space: nowrap;
   }
 
   /* Button variants */
@@ -776,6 +782,43 @@
     gap: var(--space-4);
     min-block-size: 3.5rem;
     border-block-end: var(--rule);
+  }
+
+  /* Help */
+
+  .faq-group {
+    inline-size: 100%;
+    max-inline-size: var(--measure);
+  }
+
+  .faq-group h2 {
+    margin-block-end: var(--space-2);
+  }
+
+  .faq {
+    border-block-end: var(--rule);
+  }
+
+  .faq > summary {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    padding-inline: var(--space-2);
+    font-weight: 600;
+  }
+
+  /* Inside the row, so the ring doesn't cover the answer below. */
+  .faq > summary:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .faq > summary::before {
+    flex: none;
+    translate: 0 -0.1em;
+  }
+
+  .faq p {
+    padding-block-end: var(--space-3);
+    padding-inline: calc(var(--space-5) + var(--space-2)) var(--space-2);
   }
 
   /* Settings */

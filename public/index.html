@@ -18,6 +18,7 @@
     <header class="bar">
       <p class="name">Almanac</p>
       <nav class="bar-actions" aria-label="Account" id="account" hidden>
+        <button type="button" class="quiet" id="open-help">Help</button>
         <button type="button" class="quiet" id="open-settings">Settings</button>
         <button type="button" class="quiet" id="log-out">Log out</button>
       </nav>
@@ -81,6 +82,124 @@
         <ol id="period-list" class="period-list" role="list" aria-labelledby="period-list-title"></ol>
 
         <button type="button" id="periods-done" hidden></button>
+      </section>
+
+      <section data-view="help" class="entry" hidden>
+        <h1 tabindex="-1">Help</h1>
+        <section class="faq-group" aria-labelledby="help-0">
+          <h2 id="help-0">Getting started</h2>
+          <details class="disclosure faq">
+            <summary>What is the setup code, and do I need it again?</summary>
+            <p>A one-time code you saved in Netlify. It lets you create your first passkey, and it’s never used again.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>What’s a passkey, and what if I get a new phone?</summary>
+            <p>Your login, using Face ID or your passcode. It’s saved in iCloud Keychain, so it usually comes with you to a new iPhone. If not, use your recovery code.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>What’s the recovery code for?</summary>
+            <p>Getting back in if you lose your passkey. Using it makes a new passkey and a new recovery code, and your old passkey stops working. Your data stays.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>How do I add Almanac to my Home Screen?</summary>
+            <p>In Safari, tap Share, then Add to Home Screen. Open Almanac from the icon. Reminders only work this way.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="help-1">
+          <h2 id="help-1">Logging</h2>
+          <details class="disclosure faq">
+            <summary>How do I mark when my period starts and ends?</summary>
+            <p>On Today, tap Mark period start, then Mark period end when it’s over. You can pick an earlier date for either.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>Why doesn’t logging flow change my period dates?</summary>
+            <p>Flow is a record of the day. Your period dates change only when you mark them, so a day of spotting won’t start a new period.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>Can I log or fix past days?</summary>
+            <p>Yes, up to 7 days back. Tap the day on the strip, then log. Older days are read-only.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>What’s the difference between None and Not logged?</summary>
+            <p>None means you logged no flow or no symptoms. Not logged means you didn’t record anything.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>How do I fix or delete a past period?</summary>
+            <p>Under History, tap Edit periods, then Edit. A period in progress is changed from Today. Almanac needs at least 4 periods, so it may ask you to add one back.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="help-2">
+          <h2 id="help-2">Predictions</h2>
+          <details class="disclosure faq">
+            <summary>How does Almanac predict my next period?</summary>
+            <p>It takes the middle value of your last 6 cycle lengths and period lengths, then counts forward from your last start.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>What’s the difference between likely and possible days?</summary>
+            <p>Likely days, darker with a dashed edge, are your typical timing. Possible days, lighter with a dotted edge, cover how much your cycles vary.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>What happens if my period is late?</summary>
+            <p>The predicted days stay put, and Today says when it was likely to start. Nothing moves until you mark a start.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="help-3">
+          <h2 id="help-3">What your body is doing</h2>
+          <details class="disclosure faq">
+            <summary>How does Almanac know which phase I’m in?</summary>
+            <p>It estimates ovulation 14 days before your next period, then places the other phases around it. Past cycles use your real dates.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>How accurate is the ovulation estimate?</summary>
+            <p>It’s an estimate. Ovulation shifts from cycle to cycle, and Almanac doesn’t measure hormones.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>Where does the body information come from?</summary>
+            <p>The MSD Manual and Cleveland Clinic. Links are under More about this phase.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="help-4">
+          <h2 id="help-4">Mood patterns</h2>
+          <details class="disclosure faq">
+            <summary>When will I start seeing mood messages?</summary>
+            <p>After 4 complete cycles with mood and energy logged, about four months.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>How does Almanac decide something is a pattern?</summary>
+            <p>You logged the same mood or energy at the same point in 3 of your last 4 cycles, give or take a day.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>How do I read the Mood patterns grids?</summary>
+            <p>Each row is a cycle, newest first. The left half counts from your period start, the right half counts down to the next one. A column of one color is a pattern.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="help-5">
+          <h2 id="help-5">Reminders</h2>
+          <details class="disclosure faq">
+            <summary>Which reminders will I get, and when?</summary>
+            <p>At 8 AM Central: 7 days before your period is likely to start, each morning your period runs 2 or more days past typical, and the first morning of a mood or energy pattern.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>Why does the lock screen only say “Time for a quick check-in”?</summary>
+            <p>So nothing personal shows to anyone who sees your phone.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>What if reminders stop arriving?</summary>
+            <p>In Settings, turn Reminders off and on, then send a test. Also check that Almanac is allowed in your iPhone’s notification settings.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="help-6">
+          <h2 id="help-6">Privacy and data</h2>
+          <details class="disclosure faq">
+            <summary>Where is my data stored, and who can see it?</summary>
+            <p>In a database in your Netlify account. Almanac shows it only after you log in with your passkey.</p>
+          </details>
+          <details class="disclosure faq">
+            <summary>The code is public. Is my data?</summary>
+            <p>No. The code is public, but your entries live only in the database, never in the repo.</p>
+          </details>
+        </section>
+        <button type="button" id="close-help">Back to today</button>
       </section>
 
       <section data-view="settings" class="entry" hidden>

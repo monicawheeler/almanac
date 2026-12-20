@@ -36,7 +36,7 @@ function say(text, isError = false) {
 /** Shows one view and moves focus to its heading, so screen readers follow along. */
 function show(name) {
   for (const view of views) view.hidden = view.dataset.view !== name;
-  $('#account').hidden = !['today', 'periods', 'settings', 'patterns'].includes(name);
+  $('#account').hidden = !['today', 'periods', 'settings', 'patterns', 'help'].includes(name);
   $(`[data-view="${name}"] h1`).focus();
 }
 
@@ -350,6 +350,8 @@ onClick('#code-saved', async () => {
   await openApp();
   $('#recovery-code').textContent = '';
 });
+onClick('#open-help', () => show('help'));
+onClick('#close-help', async () => goToToday());
 onClick('#open-settings', showSettings);
 onClick('#open-patterns', showPatterns);
 onClick('#close-patterns', async () => goToToday());
