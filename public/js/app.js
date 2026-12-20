@@ -350,6 +350,18 @@ onClick('#code-saved', async () => {
   await openApp();
   $('#recovery-code').textContent = '';
 });
+// The name in the header goes home from any screen. Logged out, it just reloads the page.
+$('#home').addEventListener('click', (event) => {
+  if ($('#account').hidden) return;
+  event.preventDefault();
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  if (periods.length < SETUP_PERIODS) return showPeriods('setup');
+  selectedDay = currentDay;
+  goToToday();
+  loadLog(currentDay, currentDay).catch(handleError);
+  window.scrollTo(0, 0);
+});
+
 onClick('#open-help', () => show('help'));
 onClick('#close-help', async () => goToToday());
 onClick('#open-settings', showSettings);
