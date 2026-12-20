@@ -3,7 +3,7 @@ import { SETUP_PERIODS } from './config.js';
 import { addDays, dateRange, daysBetween, longDate, monthDay, today } from './dates.js';
 import { cycleInfo } from './body.js';
 import { drawHistory, toggleHistory } from './history.js';
-import { buildLog, loadLog, onLogError } from './log.js';
+import { buildLog, loadLog, onLogError, onLogSaved } from './log.js';
 import { createPasskey, logIn } from './passkey.js';
 import { isInstalled, isOn, isSupported, registerWorker, sendTest, turnOff, turnOn } from './notifications.js';
 import { buildGrid } from './moodgrid.js';
@@ -170,6 +170,7 @@ function selectDay(day, { focus = false } = {}) {
     if (selected && focus) button.focus({ preventScroll: true });
   }
   drawBody();
+  loadLog(day, currentDay).catch(handleError);
 }
 
 /* Mood patterns */
@@ -274,7 +275,7 @@ function openEdit(period) {
 async function openApp() {
   currentDay = today();
   selectedDay = currentDay;
-  const [entries, { logs }] = await Promise.all([get('entries'), get('log?patterns'), loadLog(currentDay)]);
+  const [entries, { logs }] = await Promise.all([get('entries'), get('log?patterns'), loadLog(currentDay, currentDay)]);
   ({ periods } = entries);
   moodLogs = logsByDay(logs);
   if (periods.length < SETUP_PERIODS) showPeriods('setup');
@@ -302,6 +303,13 @@ buildLog();
 buildSources();
 registerWorker();
 onLogError(handleError);
+// Mood and energy changes feed patterns, so keep them current and refresh the card.
+onLogSaved((day, log) => {
+  const { mood = null, energy = null } = log;
+  if (mood || energy) moodLogs.set(day, { day, mood, energy });
+  else moodLogs.delete(day);
+  drawBody();
+});
 
 $('#days').addEventListener('click', (event) => {
   const button = event.target.closest('[data-day]');

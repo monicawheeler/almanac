@@ -1,5 +1,6 @@
 import { get, post } from './api.js';
-import { FLOWS, LEVELS, SYMPTOMS } from './config.js';
+import { FLOWS, LEVELS, LOG_DAYS_BACK, SYMPTOMS } from './config.js';
+import { daysBetween, longDate } from './dates.js';
 
 const OPTIONS = {
   flow: FLOWS,
@@ -9,16 +10,26 @@ const OPTIONS = {
   symptoms: SYMPTOMS,
 };
 
+const section = document.querySelector('#log-section');
+const title = document.querySelector('#log-title');
+const locked = document.querySelector('#log-locked');
 const form = document.querySelector('#log-form');
 const status = document.querySelector('#log-status');
 const symptomSummary = document.querySelector('#symptom-summary');
 let day;
 let saved = {};
 let queue = Promise.resolve();
+let loading = 0;
 let reportError = () => {};
+let reportSaved = () => {};
 
 export const onLogError = (handler) => {
   reportError = handler;
+};
+
+/** Called with (day, log) after each save, so patterns can update. */
+export const onLogSaved = (handler) => {
+  reportSaved = handler;
 };
 
 /** Builds every choice once, as real radio buttons and checkboxes. */
@@ -67,24 +78,47 @@ function read(field) {
   return field === 'hadSex' ? value === 'true' : value;
 }
 
-export async function loadLog(currentDay) {
-  day = currentDay;
-  ({ log: saved } = await get(`log?day=${day}`));
-  show(saved);
+/**
+ * Shows the log for `selected`. Today and the last LOG_DAYS_BACK days can be changed;
+ * older days are shown read-only, and future days have no log.
+ */
+export async function loadLog(selected, currentDay) {
+  const back = daysBetween(selected, currentDay);
+  section.hidden = back < 0;
+  if (back < 0) return;
+
+  const editable = back <= LOG_DAYS_BACK;
+  title.textContent = back === 0 ? 'Log for today' : `Log for ${longDate(selected)}`;
+  locked.hidden = editable;
+  locked.textContent = `You can change the last ${LOG_DAYS_BACK} days.`;
+  for (const fieldset of form.querySelectorAll('fieldset')) fieldset.disabled = !editable;
   status.textContent = '';
+
+  // Only the latest request counts, so quick taps between days can't show the wrong day's log.
+  const request = ++loading;
+  const { log } = await get(`log?day=${selected}`);
+  if (request !== loading) return;
+  day = selected;
+  saved = log;
+  show(saved);
 }
 
 /** Saves one field. Saves run one at a time, so a later tap can't be overwritten by an earlier one. */
 function save(field) {
+  // The day is fixed when you tap, even if you move to another day before the save finishes.
+  const forDay = day;
   const value = read(field);
   status.textContent = 'Saving…';
   queue = queue.then(async () => {
     try {
-      ({ log: saved } = await post('log', { day, field, value }));
+      const { log } = await post('log', { day: forDay, field, value });
+      reportSaved(forDay, log);
+      if (forDay !== day) return;
+      saved = log;
       status.textContent = 'Saved.';
       summarize();
     } catch (error) {
-      show(saved);
+      if (forDay === day) show(saved);
       status.textContent = '';
       reportError(error);
     }

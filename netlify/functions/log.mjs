@@ -25,9 +25,13 @@ const SELECT = `SELECT ${Object.entries(FIELDS)
   .map(([name, { column }]) => `${column} AS "${name}"`)
   .join(', ')} FROM daily_logs WHERE day = $1`;
 
-function checkDay(day) {
+/** Any past day can be read. Only today and the last LOG_DAYS_BACK days can be changed. */
+function checkDay(day, { changing = false } = {}) {
   if (!isDate(day)) throw new UserError('Pick a date.');
-  if (day > latestDay() || day < earliestLogDay(LOG_DAYS_BACK)) throw new UserError('Only today can be logged.');
+  if (day > latestDay()) throw new UserError('Pick today or an earlier date.');
+  if (changing && day < earliestLogDay(LOG_DAYS_BACK)) {
+    throw new UserError(`You can change the last ${LOG_DAYS_BACK} days.`);
+  }
   return day;
 }
 
@@ -52,7 +56,7 @@ export default handle(async (request) => {
   if (request.method !== 'POST') throw new UserError('Not found.', 404);
 
   const { day, field, value } = await readBody(request);
-  checkDay(day);
+  checkDay(day, { changing: true });
   if (!Object.hasOwn(FIELDS, field)) throw new UserError('Not found.', 404);
   const { column, valid } = FIELDS[field];
   if (!valid(value)) throw new UserError('That choice isn’t one Almanac knows.');

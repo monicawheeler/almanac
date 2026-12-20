@@ -699,6 +699,15 @@
     background: var(--accent);
   }
 
+  /* Older days: what you logged stays readable, and nothing looks tappable. */
+  .choices label:has(:disabled) {
+    cursor: default;
+  }
+
+  .choices label:has(:disabled):not(:has(:checked)) {
+    opacity: 0.55;
+  }
+
   .choices label:has(:focus-visible) {
     outline: var(--focus-ring);
     outline-offset: 3px;

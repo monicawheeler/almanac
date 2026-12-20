@@ -1,10 +1,7 @@
 // Settings shared by the page and the server.
 
-/**
- * How many days before today can be logged. 0 means today only.
- * Raising it lets the server accept earlier days; the page would also need a way to pick one.
- */
-export const LOG_DAYS_BACK = 0;
+/** How many days before today can be logged or changed. Tap a day on the strip to pick it. */
+export const LOG_DAYS_BACK = 7;
 
 /** Periods to enter before using the app: enough for 3 complete cycles. One in progress counts. */
 export const SETUP_PERIODS = 4;

@@ -44,7 +44,7 @@ npm test
 
 ## Settings
 
-`public/js/config.js` holds the settings shared by the page and the server, including the symptom list and `LOG_DAYS_BACK`, which controls how many past days can be logged.
+`public/js/config.js` holds the settings shared by the page and the server, including the symptom list and `LOG_DAYS_BACK`, which controls how many past days can be changed (7). Tap a day on the strip to log for it; older days show read-only.
 
 ## Layout
 
